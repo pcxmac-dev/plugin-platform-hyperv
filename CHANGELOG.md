@@ -2,6 +2,8 @@
 
 ## 0.1.0 (2026-11-08)
 
+Its icon is Hyper-V's machine within a machine, drawn in the library's line (liminal-libs 1.33.0's `hyperv`; the user: "same with LXD and hyperv for windows"). Needs liminal-libs>=1.33.0.
+
 The first release: Hyper-V for the platform (the user: "and a plugin for windows virtualization too"), on the library's
 MachinePlugin and machines.windows.PowerShell (liminal-libs 1.30.0):
 

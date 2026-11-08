@@ -9,7 +9,7 @@ description = "Hyper-V for Liminal: this PC's virtual machines, switches and che
 readme = "README.md"
 requires-python = ">=3.10"
 # the library it plugs into (the machine kind: liminal_libs.machines, plugin API 2.1; PowerShell through machines.windows)
-dependencies = ["liminal-libs>=1.30.0"]
+dependencies = ["liminal-libs>=1.33.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

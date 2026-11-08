@@ -250,7 +250,7 @@ class HyperVPlugin(MachinePlugin):
              "checkpointed or restored, each change confirmed")
     api = "2.1"
     order = 750
-    ICON = "terminal"  # a screen: a machine of its own (icons.js has no monitor of its own)
+    ICON = "hyperv"  # Hyper-V's machine within a machine (liminal-libs 1.33.0's icons.js)
     HOOKS = (*MachinePlugin.HOOKS, "vms", "switches", "checkpoints", "start_vm", "stop_vm", "turn_off_vm", "save_vm",
              "checkpoint_vm", "restore_checkpoint")
 
