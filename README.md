@@ -1,0 +1,85 @@
+# plugin-platform-hyperv
+
+Hyper-V for Liminal: this PC's virtual machines, switches and checkpoints; a VM started, shut down, turned off, saved,
+checkpointed or restored from the platform's page, each change confirmed.
+
+The user's words (2026-11-08): "also if there is a windows container format, a plugin for that, ... and a plugin for
+windows virtualization too"; earlier: "basically the platform is the interface for the software/hardware which
+facilitates the liminal framework".
+
+## What it does
+
+A machine plugin of the platform (`liminal_libs.machines.MachinePlugin`, plugin API 2.1, its icon the terminal's
+screen) over Hyper-V's own PowerShell module, run through the library's `machines.windows.PowerShell` (windowless, the
+script given as `-EncodedCommand`). One read gives everything the page shows:
+
+- **The rights**: whether the platform runs elevated, whether its user is in Hyper-V Administrators (`S-1-5-32-578`,
+  the same in every language).
+- **Hyper-V itself**: its Windows features (`Win32_OptionalFeature`, readable by anyone), whether the hypervisor runs,
+  the module, the Virtual Machine Management service (`vmms`).
+- **The host** (`Get-VMHost`): its name, logical processors, memory, the folders for VMs and their disks, enhanced
+  session mode, the version a new VM gets.
+- **The VMs** (`Get-VM`): name, state and Hyper-V's status words, CPU (a share of this PC's processors) and virtual
+  processors, memory assigned (static, or dynamic with its range), uptime, generation, configuration version, network
+  (switch and IPv4 address), checkpoint count.
+- **The checkpoints** (`Get-VMSnapshot`): each VM's, the oldest first, the one the VM's state goes on from marked.
+- **The virtual switches** (`Get-VMSwitch`): type (Windows' Default Switch named as the NAT it is), adapter, whether
+  this PC is on it, how many VMs it connects.
+
+What is read is kept 10 s, so the page's refreshes and the tray's presence share one read; a change reads again.
+Nothing runs between asks.
+
+### Valid only when Hyper-V is there and readable
+
+Hyper-V answers administrators and members of Hyper-V Administrators only. The plugin reads as the platform runs and,
+when denied, says so: it is not valid (the platform disables it, the facts still shown) with why: run the platform as
+administrator, or join Hyper-V Administrators (`Add-LocalGroupMember -SID S-1-5-32-578 -Member <you>`, as
+administrator, then sign out of Windows and in again). It is not present when Hyper-V is off (Windows Features turns it
+on) or the edition has none (Windows Home), and not valid without its module or with `vmms` stopped. On Linux or macOS
+it is not for this machine at all (`applies` false): nothing is asked.
+
+### The changes, each confirmed on the page
+
+Each VM's row has the buttons its state allows; each opens a form whose fields are the hook's arguments, asked once the
+change is confirmed:
+
+| Button | Hook | What Hyper-V is asked |
+| --- | --- | --- |
+| Start / Resume | `start_vm(name, vm_id)` | `Start-VM` (a saved VM goes on from where it was), `Resume-VM` for a paused one |
+| Shut down | `stop_vm(name, vm_id, accept_force)` | `Stop-VM` through the guest; when Hyper-V would ask first (a locked VM, someone signed in), the page asks again and `-Force` gives its programs five minutes |
+| Turn off | `turn_off_vm(name, vm_id, accept_turn_off)` | `Stop-VM -TurnOff`: confirmed, then confirmed again (the power is cut) |
+| Save | `save_vm(name, vm_id)` | `Save-VM` |
+| Checkpoint… | `checkpoint_vm(name, title, vm_id)` | `Checkpoint-VM`, named as typed or by Hyper-V |
+| Restore… (a checkpoint's row) | `restore_checkpoint(name, checkpoint, checkpoint_id, accept_restore)` | `Restore-VMSnapshot`, a running VM turned off first: confirmed, then confirmed again |
+
+A VM is always named by its Id to Hyper-V, and the name the page showed must still be its name; every value is given
+to PowerShell quoted. A second confirmation is a refusal naming the argument that accepts it (`Refusal.accept`), which
+the platform's page (0.6.0) asks as its own step. A change runs as the platform does; denied, it is asked again through
+Windows' prompt (UAC) when `LIMINAL_ELEVATE=prompt`, else it fails saying how to give it the rights.
+
+The read hooks `vms`, `switches` and `checkpoints` give the same as lists, for the platform's other clients.
+
+## From the command line
+
+```
+python -m plugin_platform_hyperv status
+python -m plugin_platform_hyperv vms | switches | checkpoints
+python -m plugin_platform_hyperv start "Ubuntu 24.04"
+python -m plugin_platform_hyperv stop "Ubuntu 24.04" [--force]
+python -m plugin_platform_hyperv turn-off "Ubuntu 24.04" --accept
+python -m plugin_platform_hyperv save "Ubuntu 24.04"
+python -m plugin_platform_hyperv checkpoint "Ubuntu 24.04" "before the update"
+python -m plugin_platform_hyperv restore "Ubuntu 24.04" "before the update" --accept
+```
+
+A VM may be named by its Id, or by its name with `--id ID` beside it (two VMs may share a name). Without `--accept` a
+turn-off or a restore is refused, saying what it would lose.
+
+## Tests
+
+```
+python -m pytest -q
+```
+
+Over a stand-in for `powershell.exe` only (recorded JSON: this PC's own denied read, and a readable one in the same
+shape); no test starts a process or reaches the network.
