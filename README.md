@@ -9,7 +9,7 @@ facilitates the liminal framework".
 
 ## What it does
 
-A machine plugin of the platform (`liminal_libs.machines.MachinePlugin`, plugin API 2.1, its icon the terminal's
+A machine plugin of the platform (`liminal_libs.machines.MachinePlugin`, plugin API 2.2, its icon the terminal's
 screen) over Hyper-V's own PowerShell module, run through the library's `machines.windows.PowerShell` (windowless, the
 script given as `-EncodedCommand`). One read gives everything the page shows:
 
@@ -58,6 +58,25 @@ the platform's page (0.6.0) asks as its own step. A change runs as the platform 
 Windows' prompt (UAC) when `LIMINAL_ELEVATE=prompt`, else it fails saying how to give it the rights.
 
 The read hooks `vms`, `switches` and `checkpoints` give the same as lists, for the platform's other clients.
+
+## Its API
+
+What it attaches to, as its page shows it (plugin API 2.2: `apis.py`, read on Microsoft Learn on 2026-11-11), each one's
+parts and cmdlets, those the plugin uses first and the rest after them:
+
+- **Hyper-V PowerShell module**: the [module's reference](https://learn.microsoft.com/en-us/powershell/module/hyper-v/?view=windowsserver2025-ps)
+  (each cmdlet the plugin runs links its own page), [Hyper-V](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview),
+  [checkpoints](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/checkpoints) and
+  [Hyper-V's maximum scale limits](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/maximum-scale-limits).
+- **Windows (CIM, services, rights)**: [Win32_OptionalFeature](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-optionalfeature),
+  [Win32_ComputerSystem](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-computersystem),
+  [Get-Service](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-service?view=powershell-5.1)
+  and [the security identifiers](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers)
+  (Hyper-V Administrators: S-1-5-32-578).
+
+`api_facts()` says what the last read holds, asking nothing: the host and the version a new VM gets, the counts, a
+refusal, what Windows said, how long ago. `LIMINAL_VENDOR_PAGES=1 pytest tests/test_apis.py` checks that every address on
+the cards still answers.
 
 ## From the command line
 

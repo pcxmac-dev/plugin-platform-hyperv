@@ -28,9 +28,10 @@ from datetime import datetime
 from liminal_libs.machines.plugin import CommandError, MachinePlugin
 from liminal_libs.machines.windows import ELEVATE_VAR, PowerShell
 
+from . import apis as cards
 from . import scripts
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 GROUP = "Hyper-V Administrators"
 RIGHTS = ("run the platform as administrator, or join Hyper-V Administrators (as administrator: Add-LocalGroupMember -SID "
           f"{scripts.GROUP_SID} -Member <you>; then sign out of Windows and in again)")
@@ -248,7 +249,8 @@ class HyperVPlugin(MachinePlugin):
     title = "Hyper-V"
     about = ("This PC's Hyper-V: its virtual machines, switches and checkpoints; a VM started, shut down, turned off, saved, "
              "checkpointed or restored, each change confirmed")
-    api = "2.1"
+    api = "2.2"
+    apis = cards.APIS  # what it attaches to (plugin API 2.2): Hyper-V's module, and Windows' CIM, services, rights (apis.py)
     order = 750
     ICON = "hyperv"  # Hyper-V's machine within a machine (liminal-libs 1.33.0's icons.js)
     HOOKS = (*MachinePlugin.HOOKS, "vms", "switches", "checkpoints", "start_vm", "stop_vm", "turn_off_vm", "save_vm",
@@ -291,6 +293,40 @@ class HyperVPlugin(MachinePlugin):
     def detach(self) -> None:
         self.forget()
         super().detach()
+
+    def api_facts(self) -> dict:
+        """What it learned of its APIs while it ran (plugin API 2.2), asking nothing: the last read's host, the version a
+        new VM gets, how many VMs, switches and checkpoints, and why the module could not be read; what Windows said
+        (Hyper-V's feature, the hypervisor, vmms, the rights); how long ago. Nothing read yet: {}."""
+        with self._kept.lock:
+            r, at = self._kept.reading, self._kept.at
+        if r is None:
+            return {}
+        ago = f"{max(0, int(self._clock() - at))} s ago (kept {READ_S:g} s)"
+        windows: dict[str, str] = {"Read": ago}
+        if r.error:
+            windows["Not read"] = r.error[:200]
+        if r.windows:
+            windows["Windows"] = windows_words(r.windows)
+        state = r.features.get(FEATURE)
+        windows["Hyper-V"] = {ON: "on", OFF: "off", ABSENT: "not in this edition"}.get(state, "on" if r.on else "not read")
+        if r.hypervisor is not None:
+            windows["Hypervisor"] = "running" if r.hypervisor else "not running"
+        if r.service is not None:
+            windows["vmms"] = f"{str(r.service.get('Status')).lower()}, {str(r.service.get('StartType') or '?').lower()}"
+        windows["Rights"] = rights_words(r)
+        out = {cards.WINDOWS: windows}
+        module: dict[str, str] = {"Read": ago, "Installed": "yes" if r.module else "no"}
+        if r.host:
+            module["Host"] = str(r.host.get("Name") or "")
+            if r.host.get("DefaultVersion"):
+                module["A new VM's version"] = str(r.host["DefaultVersion"])
+            module["Read"] = f"{ago}: {plural(len(r.vms), 'VM')}, {plural(len(r.switches), 'switch', 'switches')}, " \
+                             f"{plural(len(r.checkpoints), 'checkpoint')}"
+        if r.failed:
+            module["Refused"] = ("for want of rights: " if r.denied else "") + r.failed[:200]
+        out[cards.MODULE] = module
+        return out
 
     def present(self) -> bool:
         return not self.not_for_here() and validity(self.read())[0]
