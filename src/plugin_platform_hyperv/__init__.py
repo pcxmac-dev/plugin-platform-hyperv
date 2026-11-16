@@ -31,7 +31,7 @@ from liminal_libs.machines.windows import ELEVATE_VAR, PowerShell
 from . import apis as cards
 from . import scripts
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 GROUP = "Hyper-V Administrators"
 RIGHTS = ("run the platform as administrator, or join Hyper-V Administrators (as administrator: Add-LocalGroupMember -SID "
           f"{scripts.GROUP_SID} -Member <you>; then sign out of Windows and in again)")
@@ -253,6 +253,7 @@ class HyperVPlugin(MachinePlugin):
     apis = cards.APIS  # what it attaches to (plugin API 2.2): Hyper-V's module, and Windows' CIM, services, rights (apis.py)
     order = 750
     ICON = "hyperv"  # Hyper-V's machine within a machine (liminal-libs 1.33.0's icons.js)
+    SECTION = "virtualization"  # drawn under the platform's Virtualization plugins (liminal-platform 0.26.0)
     HOOKS = (*MachinePlugin.HOOKS, "vms", "switches", "checkpoints", "start_vm", "stop_vm", "turn_off_vm", "save_vm",
              "checkpoint_vm", "restore_checkpoint")
 
