@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.6 (2026-12-01)
+
+What it needs of a machine, said for the platform (Monday list item 19, part two; the user, 2026-11-18: a plugin whose
+needs this machine cannot meet is not shown in the list on the left). `NEEDS` (liminal-libs 1.103.0's `needs`, read
+by name and never called): Microsoft's "System Requirements for Hyper-V on Windows and Windows Server" as rows, each
+required: Windows ("Hyper-V is Windows' own", as `not_for_here()` says elsewhere); the Microsoft-Hyper-V feature ("an
+edition whose Windows Features list Hyper-V (Pro and Enterprise do; Home does not)", the page's words now, not the
+older "Pro, Enterprise or Education"); a 64-bit processor (x86-64 or arm64) with VM Monitor Mode extensions and SLAT;
+virtualization on in the BIOS or UEFI; hardware DEP; at least 4 GiB of memory. And Windows' hypervisor running, a part
+("its machines start only while Windows' hypervisor runs"). Its module, vmms and the rights stay its validity.
+
+A platform that judges needs then leaves it out of its list on Windows Home and on a Linux (shaded on Connections'
+Plugins tab: nothing changes it there), and on a Windows with Hyper-V or the firmware's virtualization off (red: what
+turns it on is said). What cannot be read never hides it: a Windows Server, whose Hyper-V is a role, and a virtual
+machine, whose processor's flags are its host's, are judged by the plugin's own status as before. Its base's rows are
+read through `getattr` alone, so an older library loads it as before, and the floor stays at liminal-libs 1.66.0.
+
+- Made as 0.2.3 on 0.2.2 (2026-11-26) and carried onto 0.2.5: main's own 0.2.3 to 0.2.5 came first, so it is 0.2.6.
+  Its rows are as they were; main's `PAGE_ONLY_HOOKS` stay.
+- Tests: `tests/test_needs.py`: the getattr idiom by ast, its nine rows and their words, `not_for_here()` agreeing
+  with its Windows row, the library's own check of them, and their judgement against the library's recorded machines
+  (this PC; Hyper-V off; the firmware off; Windows 11 Home; Windows Server; the two virtual machines; Windows on Arm;
+  every Linux).
+
 ## 0.2.5 (2026-12-01)
 
 A status that names no one is no longer its page's (Monday list item 7; the user: "Yes, change it"). `for_its_page`
