@@ -132,7 +132,7 @@ def table(st: dict, title: str) -> dict:
 # -- what it is ----------------------------------------------------------------------------------------------------------
 def test_the_plugin_is_a_machine_plugin_with_its_changes_as_hooks():
     assert MACHINE.name == "hyperv" and MACHINE.title == "Hyper-V" and MACHINE.KIND == "machine" and MACHINE.SYSTEM == "platform"
-    assert MACHINE.ICON == "hyperv" and MACHINE.STEPS == () and MACHINE.api == "2.2" and hv.__version__ == "0.2.1"
+    assert MACHINE.ICON == "hyperv" and MACHINE.STEPS == () and MACHINE.api == "2.2" and hv.__version__ == "0.2.2"
     p, fake = plugin()
     hooks = p.interface()["hooks"]
     for hook in ("present", "status", "vms", "switches", "checkpoints", "start_vm", "stop_vm", "turn_off_vm", "save_vm",

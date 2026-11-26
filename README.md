@@ -59,6 +59,17 @@ Windows' prompt (UAC) when `LIMINAL_ELEVATE=prompt`, else it fails saying how to
 
 The read hooks `vms`, `switches` and `checkpoints` give the same as lists, for the platform's other clients.
 
+Who may ask its changes (0.2.2; the sweep after the independent review's finding PLT-H1, 2026-11-25): `start_vm`,
+`stop_vm`, `turn_off_vm`, `save_vm`, `checkpoint_vm` and `restore_checkpoint` are the plugin's `PAGE_ONLY_HOOKS`
+(liminal-libs 1.66.0's word). Another plugin's ask of one is refused, and liminal-platform 0.34.0 refuses one over HTTP
+unless its login shows that you are at the page. Before, any program on this PC could ask them with two headers and
+send a second confirmation itself: on a platform with Hyper-V's rights a VM's power was cut, or its state thrown back
+to a checkpoint, with no prompt; with `LIMINAL_ELEVATE=prompt`, Windows asked you (UAC) for a change nobody had asked
+for. The reads (`present`, `status`, `vms`, `switches`, `checkpoints`) are asked by anyone, as before, and the command
+line calls the same code in its own process. The platform's check rests on its login's word that your browser is
+signed in, and a local login signs `secret` and `default` in with no password: it does not stop a program on this PC
+that signs itself in.
+
 ## Its API
 
 What it attaches to, as its page shows it (plugin API 2.2: `apis.py`, read on Microsoft Learn on 2026-11-11), each one's
@@ -101,4 +112,6 @@ python -m pytest -q
 ```
 
 Over a stand-in for `powershell.exe` only (recorded JSON: this PC's own denied read, and a readable one in the same
-shape); no test starts a process or reaches the network.
+shape); no test starts a process or reaches the network. `tests/test_who_asks.py` asks through the library's own App
+(skipped on a liminal-libs before 1.66.0): each change refused to another plugin and to an ask that names no one,
+nothing run or read and Windows not asked; each run when the page asks it; the reads answered to a plugin.

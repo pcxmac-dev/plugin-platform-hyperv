@@ -1,0 +1,124 @@
+"""Who may ask the plugin's changes (0.2.2, the sweep after the review's PLT-H1, 2026-11-25). Its changes are asked only
+from its page (PAGE_ONLY_HOOKS, as liminal-libs 1.66.0's apps/asking.py and liminal-platform 0.34.0 read them): a VM
+started, shut down, turned off, saved, checkpointed, or restored to a checkpoint. Another plugin's ask is refused, and
+so is an ask that names no one; over HTTP the platform also asks its login whether you are at the page. Before, any
+program on this PC asked them with two headers, a second confirmation being only an argument: on a platform with
+Hyper-V's rights a VM's power was cut, or its state thrown back to a checkpoint, with no prompt; on one without them,
+with LIMINAL_ELEVATE=prompt, Windows asked you (UAC) for a change nobody had asked for. Its reads are asked by anyone,
+as before. Asked through the library's own App (its ask names who asks as the platform's does), over a stand-in
+powershell.exe and a stand-in for Windows' prompt: nothing runs, nothing is elevated."""
+from __future__ import annotations
+
+import pytest
+
+pytest.importorskip("liminal_libs.apps.asking", reason="no hook is asked only from its page before liminal-libs 1.66.0")
+
+from liminal_libs import internal  # noqa: E402 - after the skip, as each of these
+from liminal_libs.apps import App, asking  # noqa: E402
+from liminal_libs.apps.authorization import EnvironmentLogin  # noqa: E402
+from liminal_libs.machines.plugin import MachinePlugin  # noqa: E402
+from plugin_platform_hyperv import MACHINE  # noqa: E402
+from test_plugin import FRESH, TEST, UBUNTU, WIN11, FakeHyperV, plugin  # noqa: E402
+
+CHANGES = ("start_vm", "stop_vm", "turn_off_vm", "save_vm", "checkpoint_vm", "restore_checkpoint")
+READS = ("present", "status", "vms", "switches", "checkpoints")
+ASKS = {  # each change as an ask, every confirmation said, and what Hyper-V is asked when its page asks it (in order)
+    "start_vm": (("Windows 11 dev", WIN11), "Start-VM -VM $vm -Confirm:$false"),
+    "stop_vm": (("Windows 11 dev", WIN11, True), "Stop-VM -VM $vm -Force -Confirm:$false"),
+    "turn_off_vm": (("Ubuntu 24.04", UBUNTU, True), "Stop-VM -VM $vm -TurnOff -Force -Confirm:$false"),
+    "save_vm": (("Test", TEST), "Save-VM -VM $vm -Confirm:$false"),
+    "checkpoint_vm": (("Windows 11 dev", "before", WIN11), "Checkpoint-VM -VM $vm -SnapshotName 'before'"),
+    "restore_checkpoint": (("Ubuntu 24.04", "fresh install", FRESH, True),
+                           "Restore-VMSnapshot -VMSnapshot $s[0] -Confirm:$false"),
+}
+
+
+class Neighbour(MachinePlugin):
+    """Another plugin of the platform, asking the Hyper-V plugin through its app as any plugin may (a container plugin,
+    or the MCP plugin for a local agent)."""
+
+    name, title = "neighbour", "Neighbour"
+
+    def wants(self, hook, *args):
+        """Not a hook: one of the Hyper-V plugin's asked through the app."""
+        return self.app.ask("hyperv", hook, *args)
+
+
+class Platform(App):
+    """The library's App asking as the platform does: from its page's route, the page named in so many words, or from
+    its own code, no one named."""
+
+    NAME, TITLE, ICON = "platform", "Platform", "chip"
+
+    def from_page(self, hook, *args):
+        """As the page's route asks a hook."""
+        with asking.asking(asking.PAGE):
+            return self.ask("hyperv", hook, *args)
+
+    def on_its_own(self, hook, *args):
+        """As the app's own code asks a hook."""
+        return self.ask("hyperv", hook, *args)
+
+
+@pytest.fixture(params=[False, True], ids=["with-hyper-vs-rights", "asked-through-uac"])
+def attached(request):
+    """The plugin on a platform with Hyper-V's rights, where a change runs at once and Windows asks nothing; and on one
+    without them and LIMINAL_ELEVATE=prompt, where Hyper-V refuses the change and Windows is asked (UAC): a stand-in
+    that notes each ask and runs it as if you said yes. Attached with another plugin to an app, let go after."""
+    denied = request.param
+    fake, asked = FakeHyperV(denied=denied), []
+    hyperv, _ = plugin(fake, env={"LIMINAL_ELEVATE": "prompt"} if denied else None)
+
+    def run_elevated(script, timeout=600.0):
+        asked.append(script)
+        fake.denied = False
+        try:
+            return hyperv.ps.run(script, timeout)
+        finally:
+            fake.denied = True
+    hyperv.ps.run_elevated = run_elevated
+    neighbour = Neighbour()
+    app = Platform(log=lambda m: None, login=EnvironmentLogin(env={}))
+    app.attach(hyperv)
+    app.attach(neighbour)
+    yield app, neighbour, fake, asked, denied
+    app.detach(neighbour.name)
+    app.detach(hyperv.name)
+
+
+def test_its_changes_are_said_to_be_asked_only_from_its_page_and_its_reads_by_anyone():
+    assert set(ASKS) == set(CHANGES)
+    assert set(internal.page_only(MACHINE)) == set(CHANGES)  # what the platform reads
+    assert internal.plugin_only(MACHINE) == ()
+    # each a hook of its own, and someone may ask it (what else problems() says is not of who asks: two reads' lines)
+    assert [p for p in internal.problems(MACHINE) if "_ONLY_HOOKS" in p] == []
+    assert set(MACHINE.HOOKS) >= {*CHANGES, *READS}
+    for hook in CHANGES:
+        assert asking.refusal(MACHINE, hook, asking.PAGE) == ""
+        assert asking.refusal(MACHINE, hook, "neighbour") == (f"hyperv's {hook} is asked only from its page, never by "
+                                                              "another plugin: neighbour asked it.")
+        assert asking.refusal(MACHINE, hook, None).endswith("This ask names no asker: neither the page nor a plugin.")
+    for hook in READS:
+        assert {asking.refusal(MACHINE, hook, who) for who in (asking.PAGE, "neighbour", None)} == {""}
+
+
+def test_another_plugin_or_no_one_asking_a_change_runs_nothing_and_its_page_does(attached):
+    app, neighbour, fake, asked, denied = attached
+    for hook in CHANGES:  # each with its confirmation said, as a program would send it
+        args, _ = ASKS[hook]
+        for ask in (lambda: neighbour.wants(hook, *args), lambda: app.on_its_own(hook, *args)):
+            with pytest.raises(asking.AskRefused, match=f"hyperv's {hook} is asked only from its page") as refused:
+                ask()
+            assert refused.value.status == 403 and refused.value.hook == hook
+    assert fake.scripts == [] and asked == []  # nothing run nor read, and Windows not asked (UAC)
+    assert fake.vm(UBUNTU)["State"] == "Running" and fake.vm(WIN11)["State"] == "Off"
+    assert neighbour.wants("present") is True and neighbour.wants("status")["valid"]  # its reads, as before
+    assert [v["name"] for v in neighbour.wants("vms")] == ["Ubuntu 24.04", "Windows 11 dev", "Test"]
+    assert len(neighbour.wants("switches")) == 2 and len(neighbour.wants("checkpoints")) == 2
+    assert fake.changes == [] and asked == []
+    for done, hook in enumerate(CHANGES, 1):  # its page's form, confirmed
+        args, script = ASKS[hook]
+        assert app.from_page(hook, *args)["ok"] is True
+        assert script in fake.changes[-1]
+        assert len(asked) == (done if denied else 0)  # at once with the rights, else through UAC, once each
+    assert [fake.vm(v)["State"] for v in (WIN11, UBUNTU, TEST)] == ["Off", "Off", "Saved"]

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "plugin-platform-hyperv"
-version = "0.2.1"  # the plugin's own release (CHANGELOG.md); the platform shows it on the plugin's page
+version = "0.2.2"  # the plugin's own release (CHANGELOG.md); the platform shows it on the plugin's page
 description = "Hyper-V for Liminal: this PC's virtual machines, switches and checkpoints; a VM started, shut down, turned off, saved, checkpointed or restored from the platform's page, each change confirmed."
 readme = "README.md"
 requires-python = ">=3.10"

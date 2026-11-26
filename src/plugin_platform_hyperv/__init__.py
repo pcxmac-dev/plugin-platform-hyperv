@@ -11,6 +11,14 @@ member of Hyper-V Administrators. A change runs as the platform does too; denied
 prompt (UAC) when LIMINAL_ELEVATE=prompt, else it fails saying how to give it the rights. What was read is kept READ_S, so
 the page's refreshes and the tray's presence share one read; a change reads again. Nothing runs between asks.
 
+Who may ask its changes (0.2.2, the sweep after the review's PLT-H1; liminal-libs 1.66.0's apps/asking.py): a VM started,
+shut down, turned off, saved, checkpointed or restored is asked only from the page (PAGE_ONLY_HOOKS): another plugin's
+ask is refused, and liminal-platform 0.34.0 asks its login whether you are at the page. Before, any program on this PC
+asked them with two headers, a second confirmation being only an argument: on a platform with Hyper-V's rights a VM's
+power was cut, or its state thrown back to a checkpoint, with no prompt; on one without them, with
+LIMINAL_ELEVATE=prompt, Windows asked you (UAC) for a change nobody had asked for. Its reads are asked by anyone, and the
+command line calls the code itself.
+
     python -m plugin_platform_hyperv status | vms | switches | checkpoints
                                      | start VM | stop VM [--force] | turn-off VM --accept | save VM
                                      | checkpoint VM [NAME] | restore VM CHECKPOINT --accept        (VM: a name or an Id)
@@ -31,7 +39,7 @@ from liminal_libs.machines.windows import ELEVATE_VAR, PowerShell
 from . import apis as cards
 from . import scripts
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 GROUP = "Hyper-V Administrators"
 RIGHTS = ("run the platform as administrator, or join Hyper-V Administrators (as administrator: Add-LocalGroupMember -SID "
           f"{scripts.GROUP_SID} -Member <you>; then sign out of Windows and in again)")
@@ -256,6 +264,14 @@ class HyperVPlugin(MachinePlugin):
     SECTION = "virtualization"  # drawn under the platform's Virtualization plugins (liminal-platform 0.26.0)
     HOOKS = (*MachinePlugin.HOOKS, "vms", "switches", "checkpoints", "start_vm", "stop_vm", "turn_off_vm", "save_vm",
              "checkpoint_vm", "restore_checkpoint")
+    # Its changes, asked only from its page (0.2.2, the sweep after the review's PLT-H1; liminal-libs 1.66.0's
+    # apps/asking.py): another plugin's ask is refused (403), and liminal-platform 0.34.0 refuses one over HTTP (401)
+    # unless its login shows that you are at the page. Before, any program on this PC could ask them with two headers,
+    # a second confirmation (accept_force, accept_turn_off, accept_restore) being only an argument: on a platform with
+    # Hyper-V's rights a VM's power cut or its state thrown back to a checkpoint, with no prompt; with
+    # LIMINAL_ELEVATE=prompt, Windows' prompt (UAC) for a change nobody asked for. The command line calls their code
+    # directly, not through an ask; its reads (present, status, vms, switches, checkpoints) are asked by anyone.
+    PAGE_ONLY_HOOKS = ("start_vm", "stop_vm", "turn_off_vm", "save_vm", "checkpoint_vm", "restore_checkpoint")
 
     def __init__(self, powershell: PowerShell | None = None, system: str | None = None, env=None, clock=None):
         self.ps = powershell if powershell is not None else PowerShell()

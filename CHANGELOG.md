@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.2.2 (2026-11-25)
+
+Its changes are asked only from the page (the sweep after the independent review's finding PLT-H1; the user's choice,
+2026-11-25: plugin releases, each plugin declaring its change actions page-only). The platform hands an ask over HTTP
+(`POST /api/machines/hyperv/ask`, two headers and no sign-in) straight to a hook, so any program on this PC asked every
+hook this plugin has.
+
+- **`PAGE_ONLY_HOOKS`** (liminal-libs 1.66.0's word): `start_vm`, `stop_vm`, `turn_off_vm`, `save_vm`, `checkpoint_vm`
+  and `restore_checkpoint`. Another plugin's ask of one is refused (403), and liminal-platform 0.34.0 refuses one over
+  HTTP (401) unless its login shows that you are at the page. Before, a program of any account on this PC asked them,
+  a second confirmation (`accept_force`, `accept_turn_off`, `accept_restore`) being an argument the asker sets: on a
+  platform with Hyper-V's rights (run as administrator, or a member of Hyper-V Administrators) a VM was started or shut
+  down, its power cut, or its state thrown back to a checkpoint, with no prompt; on one without them, with
+  `LIMINAL_ELEVATE=prompt`, Windows asked you (UAC) for a change nobody had asked for. A platform that holds no login
+  asks them as before. The 401 rests on the login's word that your browser is signed in, and a local login signs
+  `secret` and `default` in with no password, so a program on this PC can sign itself in and ask them still: a proof
+  that a program cannot make is the login's and the platform's to give.
+- Asked by anyone, as before: `present`, `status`, `vms`, `switches` and `checkpoints` (reads). No plugin's code asks
+  any hook of this one (2026-11-25). The command line calls the plugin's code in its own process, not through an ask,
+  so it works as before.
+- No new floor: a liminal-libs before 1.66.0 holds no hook to who asks it, and liminal-platform 0.34.0 then reads the
+  word from the plugin itself.
+- Tests: `tests/test_who_asks.py`, through the library's own App over the stand-in powershell.exe and a stand-in for
+  Windows' prompt (skipped on a liminal-libs before 1.66.0): each of the six changes refused to another plugin and to
+  an ask that names no one, every confirmation said, nothing run or read and Windows not asked; each run when the page
+  asks it, at once with Hyper-V's rights and through UAC without them; the reads answered to a plugin. Taking a hook
+  out of the word fails them.
+
+Needs liminal-libs>=1.49.0.
+
 ## 0.2.1 (2026-11-15)
 
 Drawn under the platform's Virtualization plugins section, in the list on the left (the user: "platform needs a virtualization plugins section"; "just like cloud plugins"; "docker, libvirt, kubernetes, lxc should be in virtualization"): `SECTION = "virtualization"`, liminal-libs 1.51.0's machine-plugin attribute. liminal-platform 0.26.0 draws it; an older platform keeps the plugin under Machine plugins. Nothing else changes.
