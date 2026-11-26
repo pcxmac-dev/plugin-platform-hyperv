@@ -1,4 +1,4 @@
-"""What the plugin needs of a machine (0.2.6: NEEDS, the needs plan's rows, liminal-libs 1.103.0): Microsoft's "System
+"""What the plugin needs of a machine (0.3.0: NEEDS, the needs plan's rows, liminal-libs 1.103.0): Microsoft's "System
 Requirements for Hyper-V on Windows and Windows Server" as rows (Windows; an edition whose Windows Features list Hyper-V;
 a 64-bit processor with VM Monitor Mode extensions and SLAT, virtualization on in the firmware, hardware DEP; 4 GB),
 each required, and Windows' hypervisor running for its machines, a part. Its base's NEEDS is read through getattr alone

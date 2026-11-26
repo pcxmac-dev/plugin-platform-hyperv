@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.6 (2026-12-01)
+## 0.3.0 (2026-12-01)
 
 What it needs of a machine, said for the platform (Monday list item 19, part two; the user, 2026-11-18: a plugin whose
 needs this machine cannot meet is not shown in the list on the left). `NEEDS` (liminal-libs 1.103.0's `needs`, read
@@ -17,12 +17,23 @@ turns it on is said). What cannot be read never hides it: a Windows Server, whos
 machine, whose processor's flags are its host's, are judged by the plugin's own status as before. Its base's rows are
 read through `getattr` alone, so an older library loads it as before, and the floor stays at liminal-libs 1.66.0.
 
-- Made as 0.2.3 on 0.2.2 (2026-11-26) and carried onto 0.2.5: main's own 0.2.3 to 0.2.5 came first, so it is 0.2.6.
-  Its rows are as they were; main's `PAGE_ONLY_HOOKS` stay.
+The page the rows are written from is on its External API cards (read on Microsoft Learn on 2026-11-26, its ms.date
+2025-06-26; Windows 10 and 11's older requirements page now leads to it): linked as "System Requirements for Hyper-V
+on Windows and Windows Server" on both cards (the module card's link was "System requirements"), and on the Windows
+card a part of its own, "Hardware and edition requirements", covered by `NEEDS` and saying what the page said that day
+(`apis.REQUIREMENTS`, `REQUIREMENTS_VERIFIED`): Windows 10 or 11 Professional or Enterprise; a 64-bit processor with
+SLAT; VM Monitor Mode extensions; at least 4 GB of RAM; virtualization on in the BIOS or UEFI (Intel VT or AMD-V);
+hardware-enforced DEP available and on (the XD or NX bit). Every row agrees with it. What Windows Home is told now
+agrees too: "Pro and Enterprise have it", the page's editions, not "Pro, Enterprise or Education".
+
+- Made as 0.2.3 on 0.2.2 (2026-11-26), then 0.3.0 with the card that day (the user's choice: "0.3.0 with the card"),
+  and carried onto 0.2.5: main's own 0.2.3 to 0.2.5 came first. Its rows are as they were; main's `PAGE_ONLY_HOOKS`
+  stay.
 - Tests: `tests/test_needs.py`: the getattr idiom by ast, its nine rows and their words, `not_for_here()` agreeing
   with its Windows row, the library's own check of them, and their judgement against the library's recorded machines
   (this PC; Hyper-V off; the firmware off; Windows 11 Home; Windows Server; the two virtual machines; Windows on Arm;
-  every Linux).
+  every Linux). `tests/test_apis.py`: the requirements page on both cards, its area, its date and its words, each
+  requirement a row; `tests/test_plugin.py`: Windows Home's words in full.
 
 ## 0.2.5 (2026-12-01)
 

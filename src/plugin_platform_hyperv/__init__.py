@@ -48,7 +48,7 @@ except ImportError:  # a library below the floor (1.66.0) names no one: no statu
 from . import apis as cards
 from . import scripts
 
-__version__ = "0.2.6"
+__version__ = "0.3.0"
 GROUP = "Hyper-V Administrators"
 RIGHTS = ("run the platform as administrator, or join Hyper-V Administrators (as administrator: Add-LocalGroupMember -SID "
           f"{scripts.GROUP_SID} -Member <you>; then sign out of Windows and in again)")
@@ -237,7 +237,7 @@ def validity(r: Reading) -> tuple[bool, bool, str]:
         return False, False, f"Hyper-V could not be read: {r.error}"
     if not r.on:
         if r.features.get(FEATURE) == ABSENT or (r.features_read and FEATURE not in r.features):
-            return False, False, "this edition of Windows has no Hyper-V (Windows Home): Pro, Enterprise or Education has it"
+            return False, False, "this edition of Windows has no Hyper-V (Windows Home): Pro and Enterprise have it"
         return False, False, ("Hyper-V is off: Windows Features (optionalfeatures.exe) turns it on, as administrator "
                               "(Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All), then a restart")
     if not r.module:
@@ -310,10 +310,11 @@ class HyperVPlugin(MachinePlugin):
     # names no one (0.2.5).
     PAGE_ONLY_HOOKS = ("start_vm", "stop_vm", "turn_off_vm", "save_vm", "checkpoint_vm", "restore_checkpoint",
                        "vms", "switches", "checkpoints")
-    # What it needs of a machine (0.2.6; liminal_libs.needs, 1.103.0, read by name and never called): Microsoft's
+    # What it needs of a machine (0.3.0; liminal_libs.needs, 1.103.0, read by name and never called): Microsoft's
     # "System Requirements for Hyper-V on Windows and Windows Server" as rows, each required, and Windows' hypervisor
-    # running for its machines, a part. Its module, vmms and the rights stay its validity (validity()). Its base's rows
-    # are read through getattr alone, so a library before 1.103.0 loads it as before.
+    # running for its machines, a part. The page is on its Windows card (apis.REQUIREMENTS, read 2026-11-26). Its
+    # module, vmms and the rights stay its validity (validity()). Its base's rows are read through getattr alone, so a
+    # library before 1.103.0 loads it as before.
     NEEDS = (*getattr(MachinePlugin, "NEEDS", ()),
              ("kernel", "windows", "required", "Hyper-V is Windows' own"),
              ("windows.feature", "Microsoft-Hyper-V", "required",

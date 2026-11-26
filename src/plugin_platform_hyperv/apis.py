@@ -2,7 +2,11 @@
 attached to, and present links that provide documentation ... it should also expose more of what the API is about"):
 Hyper-V's PowerShell module, and what Windows says of itself (CIM classes, services, rights) before Hyper-V is asked
 anything. Each part is named with what the plugin does with it, each cmdlet it runs with what for, and the module's
-others; every address was read on Microsoft Learn on 2026-11-11."""
+others; every address was read on Microsoft Learn on 2026-11-11. Microsoft's system requirements for Hyper-V, the page
+the plugin's NEEDS rows are written from (0.3.0), was read again on 2026-11-26 (REQUIREMENTS_VERIFIED): it says Windows
+10 or 11 Professional or Enterprise; a 64-bit processor with SLAT; VM Monitor Mode extensions; at least 4 GB of RAM;
+virtualization on in the BIOS or UEFI (Intel VT or AMD-V) and hardware-enforced DEP available and on (Intel's XD bit,
+AMD's NX bit). Windows 10 and 11's own requirements page now leads there."""
 from __future__ import annotations
 
 from liminal_libs.sources.apis import Api, Area, Call, Link
@@ -14,6 +18,17 @@ WINDOWS = "Windows (CIM, services, rights)"
 _LEARN = "https://learn.microsoft.com/en-us"
 _HV = "https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/"
 _PS51 = "?view=powershell-5.1"
+
+# Microsoft's "System Requirements for Hyper-V on Windows and Windows Server" (its ms.date 2025-06-26), the page NEEDS is
+# written from, read on Microsoft Learn on REQUIREMENTS_VERIFIED; the older client page
+# (virtualization/hyper-v-on-windows/reference/hyper-v-requirements) now leads to it
+REQUIREMENTS_TITLE = "System Requirements for Hyper-V on Windows and Windows Server"
+REQUIREMENTS = _HV + "host-hardware-requirements"
+REQUIREMENTS_VERIFIED = "2026-11-26"
+REQUIREMENTS_SAYS = (f"read on Microsoft Learn on {REQUIREMENTS_VERIFIED}: Windows 10 or 11 Professional or Enterprise "
+                     "(Home has no Hyper-V); a 64-bit processor with second level address translation (SLAT); VM Monitor "
+                     "Mode extensions; at least 4 GB of RAM; virtualization on in the BIOS or UEFI (Intel VT or AMD-V); "
+                     "hardware-enforced DEP available and on (Intel's XD bit, AMD's NX bit)")
 
 
 def _cmdlet(name: str) -> str:
@@ -47,7 +62,7 @@ HYPERV_MODULE = Api(
         Link("Upgrade virtual machine version",
              _HV + "deploy/upgrade-virtual-machine-version-in-hyper-v-on-windows-or-windows-server", "guide"),
         Link("PowerShell Direct", _HV + "powershell-direct", "guide"),
-        Link("System requirements", _HV + "host-hardware-requirements", "guide"),
+        Link(REQUIREMENTS_TITLE, REQUIREMENTS, "guide"),
         Link("Hyper-V maximum scale limits", _HV + "maximum-scale-limits", "limits"),
         Link("Hyper-V WMI provider (V2), under the module", f"{_LEARN}/windows/win32/hyperv_v2/windows-virtualization-portal",
              "spec"),
@@ -140,8 +155,13 @@ WINDOWS_SYSTEM = Api(
         Link("Security identifiers (S-1-5-32-578: Hyper-V Administrators)",
              f"{_LEARN}/windows-server/identity/ad-ds/manage/understand-security-identifiers", "auth"),
         Link("Install Hyper-V", _HV + "get-started/Install-Hyper-V", "guide"),
+        Link(REQUIREMENTS_TITLE, REQUIREMENTS, "guide"),
     ),
     areas=(
+        Area("Hardware and edition requirements",
+             "what a machine must have for Hyper-V: its Windows edition, processor, firmware settings and memory, and what "
+             "discrete device assignment and shielded VMs add", REQUIREMENTS,
+             covered=f"the plugin's needs (NEEDS), one row each, {REQUIREMENTS_SAYS}"),
         Area("Optional features", "Windows' features and whether each is on (Win32_OptionalFeature)",
              f"{_LEARN}/windows/win32/cimwin32prov/win32-optionalfeature",
              covered="Hyper-V's features: on, off, or not in this edition of Windows"),

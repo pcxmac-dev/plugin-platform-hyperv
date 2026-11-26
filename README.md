@@ -98,7 +98,9 @@ the cards still answers.
 
 ## What it needs of a machine
 
-Since 0.2.6 it says so in `NEEDS` (liminal-libs 1.103.0's `needs`): Microsoft's system requirements for Hyper-V, each
+Since 0.3.0 it says so in `NEEDS` (liminal-libs 1.103.0's `needs`): Microsoft's
+[system requirements for Hyper-V](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements)
+(read 2026-11-26, and on its Windows card as "Hardware and edition requirements"), each
 required (Windows; an edition whose Windows Features list Hyper-V, as Pro and Enterprise do and Home does not; a 64-bit
 processor with VM Monitor Mode extensions and SLAT; virtualization on in the BIOS or UEFI; hardware DEP; 4 GiB), and
 Windows' hypervisor running for its machines, a part. A platform that judges needs leaves it out of its list where

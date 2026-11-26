@@ -49,6 +49,27 @@ def test_its_cards_are_sound_and_written_for_plugin_api_2_2():
         assert len(a.areas) > len(a.covered) and len(a.calls) > len(a.used)  # more of the API than the plugin uses
 
 
+def test_the_requirements_page_its_needs_are_written_from_is_on_its_cards():
+    """0.3.0: Microsoft's "System Requirements for Hyper-V on Windows and Windows Server", read 2026-11-26, linked on
+    both cards and an area of Windows' card covered by NEEDS, saying what the page said that day."""
+    url = "https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements"
+    assert cards.REQUIREMENTS == url and cards.REQUIREMENTS_VERIFIED == "2026-11-26"
+    assert cards.REQUIREMENTS_TITLE == "System Requirements for Hyper-V on Windows and Windows Server"
+    for name in (cards.MODULE, cards.WINDOWS):
+        assert [(k.title, k.kind) for k in card(name).links if k.url == url] == [(cards.REQUIREMENTS_TITLE, "guide")], name
+    area = next(a for a in card(cards.WINDOWS).areas if a.docs == url)
+    assert area.name == "Hardware and edition requirements" and area.covered.startswith("the plugin's needs (NEEDS)")
+    said = area.covered
+    assert "read on Microsoft Learn on 2026-11-26" in said
+    for words in ("Professional or Enterprise", "64-bit processor", "SLAT", "VM Monitor Mode extensions", "4 GB",
+                  "BIOS or UEFI", "DEP"):
+        assert words in said, words
+    rows = {(r[0], r[1]) for r in hv.HyperVPlugin.NEEDS}  # each requirement the page names is a row
+    assert {("windows.feature", "Microsoft-Hyper-V"), ("architecture", "x86-64|arm64"), ("virtualization", "slat"),
+            ("virtualization", "extensions"), ("memory", ">= 4 GiB"), ("virtualization", "firmware"),
+            ("cpu", "nx")} <= rows
+
+
 def test_the_cards_name_every_cmdlet_the_plugin_runs_and_no_other():
     p, fake = flows()
     ran = set(CMDLET.findall("\n".join(fake.scripts))) - PLUMBING

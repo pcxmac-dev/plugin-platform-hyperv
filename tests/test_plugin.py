@@ -141,7 +141,7 @@ def from_its_page():
 # -- what it is ----------------------------------------------------------------------------------------------------------
 def test_the_plugin_is_a_machine_plugin_with_its_changes_as_hooks():
     assert MACHINE.name == "hyperv" and MACHINE.title == "Hyper-V" and MACHINE.KIND == "machine" and MACHINE.SYSTEM == "platform"
-    assert MACHINE.ICON == "hyperv" and MACHINE.STEPS == () and MACHINE.api == "2.2" and hv.__version__ == "0.2.6"
+    assert MACHINE.ICON == "hyperv" and MACHINE.STEPS == () and MACHINE.api == "2.2" and hv.__version__ == "0.3.0"
     p, fake = plugin()
     hooks = p.interface()["hooks"]
     for hook in ("present", "status", "vms", "switches", "checkpoints", "start_vm", "stop_vm", "turn_off_vm", "save_vm",
@@ -230,7 +230,8 @@ def test_off_absent_or_unreadable_hyperv_is_not_present():
     assert st["present"] is False and st["valid"] is False and st["why"].startswith("Hyper-V is off: Windows Features")
     assert st["summary"] == "Hyper-V is off" and st["hyperV"] == "off" and p.present() is False
     home = {**off, "Features": []}  # Windows Home: no Hyper-V feature at all
-    assert plugin(FakeHyperV(home))[0].status()["why"].startswith("this edition of Windows has no Hyper-V")
+    assert plugin(FakeHyperV(home))[0].status()["why"] == (  # Microsoft's requirements page's editions (0.3.0)
+        "this edition of Windows has no Hyper-V (Windows Home): Pro and Enterprise have it")
     stopped = {**READABLE, "Service": {"Status": "Stopped", "StartType": "Automatic"}}
     assert "(vmms) is stopped" in plugin(FakeHyperV(stopped))[0].status()["why"]
     no_module = {**READABLE, "Module": False}
