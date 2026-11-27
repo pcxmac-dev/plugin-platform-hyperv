@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.4 (2026-11-26)
+
+A status another plugin asks no longer hands out the lists only the page asks: Liminal's complete review (Monday-list
+item 14, finding P2-2). 0.2.3 made `vms`, `switches` and `checkpoints` page-only (the user, 2026-11-26: "Page-only"),
+yet `status`, which anyone may ask and the MCP plugin hands to an agent you granted it, still carried the same rows in
+its VM, checkpoint and switch tables (every VM's Id, state, networks and notes, each checkpoint's name). The words of
+0.2.3 ("its lists made with Hyper-V's rights ... are the page's too") said more than the code did.
+
+- **Another plugin's `status`** (the asker the library hands over, `asking.asker()`, names a plugin): its tables and
+  forms are empty, and a `lists` line says the VMs, checkpoints and switches are on its page alone. Its summary, the
+  counts and the host's facts stay. `status` stays open to anyone.
+- **The page's `status`** (asked as `asking.PAGE`) holds everything, as before. So does a status that names no one:
+  liminal-platform 0.42.1 draws the page from `GET /api/machines/hyperv`, which asks it naming no one, so the page
+  cannot be told apart there. A program on this PC reading that route still gets the tables until the platform names
+  its page on that route; this plugin then needs one word changed (`for_its_page`).
+- On a library older than 1.66.0, which hands no asker over, every status is whole, as before.
+
+Tests: another plugin's status holds no VM's, checkpoint's or switch's name or Id and no table; the page's holds all
+three tables, and so does one naming no one. They fail when the lists are put back for every asker. No new requirement.
+
 ## 0.2.3 (2026-11-26)
 
 Its lists made with Hyper-V's rights are asked only from the page too. The user, 2026-11-26: "Yes, closed by default"

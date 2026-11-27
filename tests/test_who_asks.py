@@ -6,7 +6,7 @@ program on this PC asked them with two headers, a second confirmation being only
 Hyper-V's rights a VM's power was cut, or its state thrown back to a checkpoint, with no prompt; on one without them,
 with LIMINAL_ELEVATE=prompt, Windows asked you (UAC) for a change nobody had asked for. Its lists made with Hyper-V's
 rights (vms, switches, checkpoints) are the page's alone too (0.2.3; the user, 2026-11-26: "Page-only"); present and
-status are asked by anyone, as before. Asked through the library's own App (its ask names who asks as the platform's
+status are asked by anyone, as before, but a status another plugin asks leaves those lists out (0.2.4). Asked through the library's own App (its ask names who asks as the platform's
 does), over a stand-in powershell.exe and a stand-in for Windows' prompt: nothing runs, nothing is elevated."""
 from __future__ import annotations
 
@@ -146,3 +146,28 @@ def test_no_hook_is_left_undeclared():
     assert not set(PAGE_READS) & set(internal.declared(MACHINE, "READ_HOOKS"))  # none is opened again as a read
     warnings = getattr(conformance, "warnings", None)  # liminal-libs 1.107.0
     assert warnings is None or warnings(MACHINE) == []
+
+
+def test_a_status_another_plugin_asks_holds_none_of_the_page_s_lists_and_its_page_s_holds_them_all(attached):
+    """0.2.4 (Liminal's complete review, item 14's P2-2): status is anyone's, but another plugin's ask of it (the MCP
+    plugin's, for an agent you granted it) gets no VM, checkpoint or switch table, nor the page's forms: what vms,
+    switches and checkpoints refuse it. Its page's status holds them all. A status naming no one is whole too: the
+    platform (0.42.1) draws the page from GET /api/machines/hyperv, which names no one."""
+    app, neighbour, fake, asked, denied = attached
+    told = neighbour.wants("status")
+    assert told["valid"] is True and told["present"] is True and told["tables"] == [] and told["forms"] == []
+    assert "listed on its page alone" in told["lists"] and told["vms"].startswith("3")  # the counts stay
+    said = repr(told)
+    for v in fake.reading["VMs"]:  # no VM's name or Id, no checkpoint's, no switch's
+        assert str(v["Name"]) not in said and str(v["Id"]) not in said
+    for c in fake.reading["Checkpoints"]:
+        assert str(c["Name"]) not in said and str(c["Id"]) not in said
+    for s in fake.reading["Switches"]:
+        assert str(s["Name"]) not in said and str(s["Id"]) not in said
+    whole = app.from_page("status")
+    assert [t["title"] for t in whole["tables"]] == [t["title"] for t in app.on_its_own("status")["tables"]]
+    assert len(whole["tables"]) == 3 and whole["forms"] and "lists" not in whole
+    shown = repr(whole["tables"])
+    assert all(str(v["Name"]) in shown for v in fake.reading["VMs"]) and all(str(c["Name"]) in shown for c in fake.reading["Checkpoints"])
+    assert fake.changes == [] and asked == []
+

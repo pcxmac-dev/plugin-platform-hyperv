@@ -57,7 +57,7 @@ to PowerShell quoted. A second confirmation is a refusal naming the argument tha
 the platform's page (0.6.0) asks as its own step. A change runs as the platform does; denied, it is asked again through
 Windows' prompt (UAC) when `LIMINAL_ELEVATE=prompt`, else it fails saying how to give it the rights.
 
-The read hooks `vms`, `switches` and `checkpoints` give the same as lists, for the platform's other clients.
+The hooks `vms`, `switches` and `checkpoints` give the same as lists, asked from its page alone since 0.2.3.
 
 Who may ask its changes (0.2.2; the sweep after the independent review's finding PLT-H1, 2026-11-25): `start_vm`,
 `stop_vm`, `turn_off_vm`, `save_vm`, `checkpoint_vm` and `restore_checkpoint` are the plugin's `PAGE_ONLY_HOOKS`
@@ -67,7 +67,12 @@ send a second confirmation itself: on a platform with Hyper-V's rights a VM's po
 to a checkpoint, with no prompt; with `LIMINAL_ELEVATE=prompt`, Windows asked you (UAC) for a change nobody had asked
 for. Since 0.2.3 the lists made with Hyper-V's rights (`vms`, `switches`, `checkpoints`) are the page's as well (the
 user, 2026-11-26: "Page-only"); `present` and `status` are asked by anyone, as before, and the command
-line calls the same code in its own process. The platform's check rests on its login's word that your browser is
+line calls the same code in its own process. Since 0.2.4 a `status` another plugin asks (the MCP plugin's, for an
+agent you granted it, or any plugin's through the app) holds none of those lists: no VM, checkpoint or switch table
+and none of the page's forms, only the counts, the host's facts and a `lists` line saying where they are. The page's
+status holds them all. A status that names no one is whole too, since liminal-platform 0.42.1 draws the page from
+`GET /api/machines/hyperv`, which names no one: a program on this PC reading that route still sees the tables, until
+the platform names its page there. The platform's check rests on its login's word that your browser is
 signed in, and a local login signs `secret` and `default` in with no password: it does not stop a program on this PC
 that signs itself in.
 
