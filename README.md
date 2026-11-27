@@ -65,7 +65,8 @@ Who may ask its changes (0.2.2; the sweep after the independent review's finding
 unless its login shows that you are at the page. Before, any program on this PC could ask them with two headers and
 send a second confirmation itself: on a platform with Hyper-V's rights a VM's power was cut, or its state thrown back
 to a checkpoint, with no prompt; with `LIMINAL_ELEVATE=prompt`, Windows asked you (UAC) for a change nobody had asked
-for. The reads (`present`, `status`, `vms`, `switches`, `checkpoints`) are asked by anyone, as before, and the command
+for. Since 0.2.3 the lists made with Hyper-V's rights (`vms`, `switches`, `checkpoints`) are the page's as well (the
+user, 2026-11-26: "Page-only"); `present` and `status` are asked by anyone, as before, and the command
 line calls the same code in its own process. The platform's check rests on its login's word that your browser is
 signed in, and a local login signs `secret` and `default` in with no password: it does not stop a program on this PC
 that signs itself in.

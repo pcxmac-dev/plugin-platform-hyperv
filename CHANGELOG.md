@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.3 (2026-11-26)
+
+Its lists made with Hyper-V's rights are asked only from the page too. The user, 2026-11-26: "Yes, closed by default"
+(liminal-libs 1.107.0: a hook a plugin declares for no one is its page's alone), and of the reads made with a key or
+with rights: "Page-only".
+
+- **What only the page asks now, beside its changes**: `vms`, `switches`, `checkpoints`. Each hands out what Hyper-V's
+  rights read on this PC: every VM's Id, state, networks and notes, each switch, each checkpoint's name. Until now any
+  plugin, and any program on this machine through the platform, could ask them. Another plugin's ask and an ask that
+  names no one are refused (403) in words, and liminal-platform asks its login whether you are at the page (401
+  otherwise).
+- `present` and `status` stay reads anyone here may ask. The command line calls the code itself: that is not an ask.
+- Every hook now says who may ask it, so the library's `conformance.warnings` is empty.
+
+Tests: "its reads by anyone" became "its lists by the page alone": each list refused to another plugin and to no one,
+nothing run for it, and answered for the page; a test that no hook is left undeclared. They fail when a list is taken
+out of `PAGE_ONLY_HOOKS`, on liminal-libs 1.106.0 and on 1.107.0 alike. No new requirement: the word is liminal-libs
+1.66.0's.
+
 ## 0.2.2 (2026-11-25)
 
 Its changes are asked only from the page (the sweep after the independent review's finding PLT-H1; the user's choice,
