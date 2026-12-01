@@ -72,9 +72,10 @@ agent you granted it, or any plugin's through the app) holds none of those lists
 and none of the page's forms, only the counts, the host's facts and a `lists` line saying where they are. The page's
 status holds them all. Since 0.2.5 a status that names no one holds none of them either: liminal-platform 0.42.2
 names its page on `GET /api/machines/hyperv` when its login shows you there, so a program on this PC reading that
-route gets what another plugin gets, and the command line names its page for `status`. The platform's check rests on
-its login's word that your browser is signed in, and a local login signs `secret` and `default` in with no password:
-it does not stop a program on this PC that signs itself in.
+route gets what another plugin gets, and the command line names its page for `status`. It needs liminal-libs 1.66.0
+or newer, which names who asks: were that missing, no status would be its page's. The platform's check rests on its
+login's word that your browser is signed in, and a local login signs `secret` and `default` in with no password: it
+does not stop a program on this PC that signs itself in.
 
 ## Its API
 

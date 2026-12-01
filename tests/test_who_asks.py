@@ -181,10 +181,9 @@ def test_a_status_another_plugin_or_no_one_asks_holds_none_of_the_page_s_lists_a
     assert fake.changes == [] and asked == []
 
 
-def test_only_an_ask_that_names_its_page_is_its_page_s(monkeypatch):
+def test_only_an_ask_that_names_its_page_is_its_page_s():
     """0.2.5 (Monday list item 7): for_its_page is true for an ask naming its page (asking.PAGE) alone: not for one
-    that names no one, nor another plugin's, nor one naming the plugin itself, nor a word that is almost the page's.
-    On a liminal-libs before 1.66.0, which names no asker, every status is whole, as before."""
+    that names no one, nor another plugin's, nor one naming the plugin itself, nor a word that is almost the page's."""
     assert asking.asker() is None and hv.for_its_page() is False  # no one named
     for who, mine in ((asking.PAGE, True), (None, False), ("neighbour", False), ("mcp", False), ("hyperv", False),
                       ("PAGE", False), ("page ", False)):
@@ -193,10 +192,24 @@ def test_only_an_ask_that_names_its_page_is_its_page_s(monkeypatch):
     with hv.as_its_page():
         assert asking.asker() == asking.PAGE and hv.for_its_page() is True
     assert asking.asker() is None  # the asker before, put back
-    monkeypatch.setattr(hv, "asking", None)  # a library that hands no asker over
-    assert hv.for_its_page() is True
-    with hv.as_its_page():
-        assert hv.for_its_page() is True
+
+
+def test_a_library_that_names_no_asker_never_counts_as_its_page(monkeypatch):
+    """0.2.5 (the user, 2026-12-01: "Raise floor to 1.66.0"): the plugin needs liminal-libs 1.66.0, whose
+    apps/asking.py names who asks. Were the module missing all the same (a library below the floor), no ask would be
+    its page's, not even one the page makes, nor the command line's: until now every one was."""
+    p, fake = plugin()
+    monkeypatch.setattr(hv, "asking", None)  # the module missing, as on a library before 1.66.0
+    assert hv.for_its_page() is False
+    with hv.as_its_page():  # nothing to name its page with
+        assert hv.for_its_page() is False
+    with asking.asking(asking.PAGE):  # the page's ask, which the plugin cannot hear
+        st = p.status()
+    assert st["valid"] is True and st["tables"] == [] and st["forms"] == []
+    assert "listed on its page alone" in st["lists"]
+    said, told = [], []
+    assert cli.main(["status"], plugin=p, out=said.append, err=told.append) == 0
+    assert json.loads(said[-1])["tables"] == [] and all(str(v["Name"]) not in said[-1] for v in fake.reading["VMs"])
 
 
 def test_the_command_line_prints_the_status_its_page_draws_from_a_shell_that_names_no_one():

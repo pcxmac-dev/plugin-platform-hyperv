@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import inspect
 import json
+import pathlib
 import re
 
 import pytest
@@ -147,6 +148,13 @@ def test_the_plugin_is_a_machine_plugin_with_its_changes_as_hooks():
                  "checkpoint_vm", "restore_checkpoint"):
         assert hook in hooks
     assert "setup" not in hooks and "run" not in hooks and fake.scripts == []  # nothing asked by enumerating it
+
+
+def test_it_needs_the_library_that_names_who_asks():
+    """0.2.5 (the user, 2026-12-01: "Raise floor to 1.66.0"): liminal-libs 1.66.0's apps/asking.py names who asks a
+    hook, which tells its page's status from any other's: pyproject's floor."""
+    pyproject = (pathlib.Path(hv.__file__).resolve().parents[2] / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'dependencies = ["liminal-libs>=1.66.0"]' in pyproject
 
 
 def test_each_form_gives_its_hooks_arguments_in_order():
