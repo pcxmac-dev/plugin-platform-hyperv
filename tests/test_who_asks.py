@@ -6,9 +6,13 @@ program on this PC asked them with two headers, a second confirmation being only
 Hyper-V's rights a VM's power was cut, or its state thrown back to a checkpoint, with no prompt; on one without them,
 with LIMINAL_ELEVATE=prompt, Windows asked you (UAC) for a change nobody had asked for. Its lists made with Hyper-V's
 rights (vms, switches, checkpoints) are the page's alone too (0.2.3; the user, 2026-11-26: "Page-only"); present and
-status are asked by anyone, as before, but a status another plugin asks leaves those lists out (0.2.4). Asked through the library's own App (its ask names who asks as the platform's
-does), over a stand-in powershell.exe and a stand-in for Windows' prompt: nothing runs, nothing is elevated."""
+status are asked by anyone, as before, but a status another plugin asks leaves those lists out (0.2.4), and so does one
+that names no one (0.2.5, Monday list item 7: the page's alone holds them, the command line's naming its page). Asked
+through the library's own App (its ask names who asks as the platform's does), over a stand-in powershell.exe and a
+stand-in for Windows' prompt: nothing runs, nothing is elevated."""
 from __future__ import annotations
+
+import json
 
 import pytest
 
@@ -18,6 +22,8 @@ from liminal_libs import internal  # noqa: E402 - after the skip, as each of the
 from liminal_libs.apps import App, asking  # noqa: E402
 from liminal_libs.apps.authorization import EnvironmentLogin  # noqa: E402
 from liminal_libs.machines.plugin import MachinePlugin  # noqa: E402
+import plugin_platform_hyperv as hv  # noqa: E402
+import plugin_platform_hyperv.__main__ as cli  # noqa: E402
 from plugin_platform_hyperv import MACHINE  # noqa: E402
 from test_plugin import FRESH, TEST, UBUNTU, WIN11, FakeHyperV, plugin  # noqa: E402
 
@@ -58,8 +64,10 @@ class Platform(App):
             return self.ask("hyperv", hook, *args)
 
     def on_its_own(self, hook, *args):
-        """As the app's own code asks a hook."""
-        return self.ask("hyperv", hook, *args)
+        """As the app's own code asks a hook, or a program over HTTP whom the login does not show at the page: no one
+        named."""
+        with asking.asking(None):
+            return self.ask("hyperv", hook, *args)
 
 
 @pytest.fixture(params=[False, True], ids=["with-hyper-vs-rights", "asked-through-uac"])
@@ -148,26 +156,59 @@ def test_no_hook_is_left_undeclared():
     assert warnings is None or warnings(MACHINE) == []
 
 
-def test_a_status_another_plugin_asks_holds_none_of_the_page_s_lists_and_its_page_s_holds_them_all(attached):
+def test_a_status_another_plugin_or_no_one_asks_holds_none_of_the_page_s_lists_and_its_page_s_holds_them_all(attached):
     """0.2.4 (Liminal's complete review, item 14's P2-2): status is anyone's, but another plugin's ask of it (the MCP
     plugin's, for an agent you granted it) gets no VM, checkpoint or switch table, nor the page's forms: what vms,
-    switches and checkpoints refuse it. Its page's status holds them all. A status naming no one is whole too: the
-    platform (0.42.1) draws the page from GET /api/machines/hyperv, which names no one."""
+    switches and checkpoints refuse it. Its page's status holds them all. 0.2.5 (Monday list item 7; the user: "Yes,
+    change it"): so does a status naming no one, which was whole while the platform (0.42.1) drew the page from GET
+    /api/machines/hyperv naming no one; 0.42.2 names its page there, so a program's read of that route is told from
+    it."""
     app, neighbour, fake, asked, denied = attached
-    told = neighbour.wants("status")
-    assert told["valid"] is True and told["present"] is True and told["tables"] == [] and told["forms"] == []
-    assert "listed on its page alone" in told["lists"] and told["vms"].startswith("3")  # the counts stay
-    said = repr(told)
-    for v in fake.reading["VMs"]:  # no VM's name or Id, no checkpoint's, no switch's
-        assert str(v["Name"]) not in said and str(v["Id"]) not in said
-    for c in fake.reading["Checkpoints"]:
-        assert str(c["Name"]) not in said and str(c["Id"]) not in said
-    for s in fake.reading["Switches"]:
-        assert str(s["Name"]) not in said and str(s["Id"]) not in said
+    for told in (neighbour.wants("status"), app.on_its_own("status")):
+        assert told["valid"] is True and told["present"] is True and told["tables"] == [] and told["forms"] == []
+        assert "listed on its page alone" in told["lists"] and told["vms"].startswith("3")  # the counts stay
+        said = repr(told)
+        for v in fake.reading["VMs"]:  # no VM's name or Id, no checkpoint's, no switch's
+            assert str(v["Name"]) not in said and str(v["Id"]) not in said
+        for c in fake.reading["Checkpoints"]:
+            assert str(c["Name"]) not in said and str(c["Id"]) not in said
+        for s in fake.reading["Switches"]:
+            assert str(s["Name"]) not in said and str(s["Id"]) not in said
     whole = app.from_page("status")
-    assert [t["title"] for t in whole["tables"]] == [t["title"] for t in app.on_its_own("status")["tables"]]
     assert len(whole["tables"]) == 3 and whole["forms"] and "lists" not in whole
     shown = repr(whole["tables"])
     assert all(str(v["Name"]) in shown for v in fake.reading["VMs"]) and all(str(c["Name"]) in shown for c in fake.reading["Checkpoints"])
     assert fake.changes == [] and asked == []
+
+
+def test_only_an_ask_that_names_its_page_is_its_page_s(monkeypatch):
+    """0.2.5 (Monday list item 7): for_its_page is true for an ask naming its page (asking.PAGE) alone: not for one
+    that names no one, nor another plugin's, nor one naming the plugin itself, nor a word that is almost the page's.
+    On a liminal-libs before 1.66.0, which names no asker, every status is whole, as before."""
+    assert asking.asker() is None and hv.for_its_page() is False  # no one named
+    for who, mine in ((asking.PAGE, True), (None, False), ("neighbour", False), ("mcp", False), ("hyperv", False),
+                      ("PAGE", False), ("page ", False)):
+        with asking.asking(who):
+            assert hv.for_its_page() is mine, who
+    with hv.as_its_page():
+        assert asking.asker() == asking.PAGE and hv.for_its_page() is True
+    assert asking.asker() is None  # the asker before, put back
+    monkeypatch.setattr(hv, "asking", None)  # a library that hands no asker over
+    assert hv.for_its_page() is True
+    with hv.as_its_page():
+        assert hv.for_its_page() is True
+
+
+def test_the_command_line_prints_the_status_its_page_draws_from_a_shell_that_names_no_one():
+    """0.2.5: python -m plugin_platform_hyperv status prints the status its page draws, as before: it names its page for
+    it, since a status naming no one now holds none of the lists. The asker before is put back after."""
+    p, fake = plugin()
+    said, told = [], []
+    with asking.asking(None):  # a shell, as the platform's own code: no one named
+        assert cli.main(["status"], plugin=p, out=said.append, err=told.append) == 0
+        assert asking.asker() is None
+    st = json.loads(said[-1])
+    assert st["valid"] is True and len(st["tables"]) == 3 and st["forms"] and "lists" not in st and told == []
+    assert all(str(v["Name"]) in said[-1] for v in fake.reading["VMs"])
+    assert all(str(c["Name"]) in said[-1] for c in fake.reading["Checkpoints"])
 

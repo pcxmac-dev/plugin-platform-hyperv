@@ -70,11 +70,11 @@ user, 2026-11-26: "Page-only"); `present` and `status` are asked by anyone, as b
 line calls the same code in its own process. Since 0.2.4 a `status` another plugin asks (the MCP plugin's, for an
 agent you granted it, or any plugin's through the app) holds none of those lists: no VM, checkpoint or switch table
 and none of the page's forms, only the counts, the host's facts and a `lists` line saying where they are. The page's
-status holds them all. A status that names no one is whole too, since liminal-platform 0.42.1 draws the page from
-`GET /api/machines/hyperv`, which names no one: a program on this PC reading that route still sees the tables, until
-the platform names its page there. The platform's check rests on its login's word that your browser is
-signed in, and a local login signs `secret` and `default` in with no password: it does not stop a program on this PC
-that signs itself in.
+status holds them all. Since 0.2.5 a status that names no one holds none of them either: liminal-platform 0.42.2
+names its page on `GET /api/machines/hyperv` when its login shows you there, so a program on this PC reading that
+route gets what another plugin gets, and the command line names its page for `status`. The platform's check rests on
+its login's word that your browser is signed in, and a local login signs `secret` and `default` in with no password:
+it does not stop a program on this PC that signs itself in.
 
 ## Its API
 
@@ -120,4 +120,5 @@ python -m pytest -q
 Over a stand-in for `powershell.exe` only (recorded JSON: this PC's own denied read, and a readable one in the same
 shape); no test starts a process or reaches the network. `tests/test_who_asks.py` asks through the library's own App
 (skipped on a liminal-libs before 1.66.0): each change refused to another plugin and to an ask that names no one,
-nothing run or read and Windows not asked; each run when the page asks it; the reads answered to a plugin.
+nothing run or read and Windows not asked; each run when the page asks it; the reads answered to a plugin; a status
+another plugin or no one asks holding none of the page's lists, and the command line's holding them all (0.2.5).

@@ -19,7 +19,8 @@ power was cut, or its state thrown back to a checkpoint, with no prompt; on one 
 LIMINAL_ELEVATE=prompt, Windows asked you (UAC) for a change nobody had asked for. Since 0.2.3 its lists made with
 Hyper-V's rights (vms, switches, checkpoints) are the page's too (the user, 2026-11-26: "Page-only"); present and
 status are asked by anyone, and the command line calls the code itself. Since 0.2.4 a status another plugin asks (the MCP
-plugin's, for an agent you granted it) leaves those lists out: no VM, checkpoint or switch table, only the counts.
+plugin's, for an agent you granted it) leaves those lists out: no VM, checkpoint or switch table, only the counts; since
+0.2.5 so does one that names no one (a program's read), the page's alone holding them (the command line's names it).
 
     python -m plugin_platform_hyperv status | vms | switches | checkpoints
                                      | start VM | stop VM [--force] | turn-off VM --accept | save VM
@@ -27,6 +28,7 @@ plugin's, for an agent you granted it) leaves those lists out: no VM, checkpoint
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import sys
@@ -46,7 +48,7 @@ except ImportError:  # an older library hands no one over: every status is its p
 from . import apis as cards
 from . import scripts
 
-__version__ = "0.2.4"
+__version__ = "0.2.5"
 GROUP = "Hyper-V Administrators"
 RIGHTS = ("run the platform as administrator, or join Hyper-V Administrators (as administrator: Add-LocalGroupMember -SID "
           f"{scripts.GROUP_SID} -Member <you>; then sign out of Windows and in again)")
@@ -76,13 +78,23 @@ LISTS_WORDS = ("the VMs, their checkpoints and the switches are listed on its pa
 
 def for_its_page() -> bool:
     """Whether the status being answered is its page's (0.2.4; Liminal's complete review, item 14's P2-2): asked from
-    the page (asking.PAGE) or naming no one. Another plugin's ask is not: the MCP plugin's, for an agent you granted
-    this status, or any plugin's through the app. It gets the status without what only the page asks (vms, switches,
-    checkpoints: the user, 2026-11-26, "Page-only"). A status that names no one stays whole: liminal-platform 0.42.1
-    draws the plugin's page from GET /api/machines/hyperv, which asks it naming no one, so the page cannot be told
-    from it here until the platform names its page there."""
-    who = asking.asker() if asking is not None else None
-    return who is None or who == asking.PAGE
+    the page (asking.PAGE), and since 0.2.5 from the page alone (Monday list item 7; the user: "Yes, change it").
+    Another plugin's ask is not (the MCP plugin's, for an agent you granted this status, or any plugin's through the
+    app), and now neither is an ask that names no one: liminal-platform 0.42.2 names its page when its login shows you
+    there (GET /api/machines/hyperv and its other reads for the page), so a program's read and the platform's own are
+    told from the page's: they get the status without what only the page asks (vms, switches, checkpoints: the user,
+    2026-11-26, "Page-only"). The command line names its page for its status (as_its_page). A liminal-libs before
+    1.66.0 names no asker at all: there every status is whole, as before."""
+    if asking is None:
+        return True
+    return asking.asker() == asking.PAGE
+
+
+def as_its_page():
+    """The block asked as its page asks (asking.PAGE), the asker before put back after it: the command line's status
+    (0.2.5), which prints what the page draws, though the shell it runs in names no one. Nothing with a liminal-libs
+    before 1.66.0, where every status is whole."""
+    return asking.asking(asking.PAGE) if asking is not None else contextlib.nullcontext()
 
 
 class Refusal(ValueError):
@@ -295,7 +307,8 @@ class HyperVPlugin(MachinePlugin):
     # default", and of the reads made with a key or with rights: "Page-only"): vms, switches and checkpoints hand out
     # what Hyper-V's rights read here, every VM's Id, state, networks and notes, each checkpoint's name. With them
     # every hook says who may ask it (liminal-libs 1.107.0's conformance.warnings is empty). present and status are
-    # asked by anyone; a status another plugin asks leaves those lists out (0.2.4: for_its_page).
+    # asked by anyone; a status another plugin asks leaves those lists out (0.2.4: for_its_page), and so does one that
+    # names no one (0.2.5).
     PAGE_ONLY_HOOKS = ("start_vm", "stop_vm", "turn_off_vm", "save_vm", "checkpoint_vm", "restore_checkpoint",
                        "vms", "switches", "checkpoints")
 
@@ -411,7 +424,7 @@ class HyperVPlugin(MachinePlugin):
         out: dict = {"present": present, "summary": summary(r, valid, why)}
         out.update(self._facts(r))
         out["valid"], out["why"] = valid, why
-        if valid and not for_its_page():  # another plugin's ask: what only the page asks left out (0.2.4)
+        if valid and not for_its_page():  # another plugin's ask, or no one's (0.2.5): what only the page asks left out
             out["tables"], out["forms"], out["lists"] = [], [], LISTS_WORDS
         elif valid:
             out["tables"] = [vms_table(r), checkpoints_table(r), switches_table(r)]

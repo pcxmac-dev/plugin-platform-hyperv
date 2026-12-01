@@ -19,7 +19,7 @@ import sys
 
 from liminal_libs.machines.plugin import CommandError
 
-from . import MACHINE
+from . import MACHINE, as_its_page
 
 
 def parser() -> argparse.ArgumentParser:
@@ -57,8 +57,9 @@ def main(argv: list[str] | None = None, plugin=None, out=None, err=None) -> int:
         return int(e.code or 0)
     what = args.what or "status"
     try:
-        if what == "status":
-            say(json.dumps(p.status(), indent=1))
+        if what == "status":  # the status its page draws, asked as its page (0.2.5: a shell names no one)
+            with as_its_page():
+                say(json.dumps(p.status(), indent=1))
             return 0 if p.present() else 1
         if what in ("vms", "switches", "checkpoints"):
             say(json.dumps(getattr(p, what)(), indent=1))

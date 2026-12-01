@@ -129,10 +129,18 @@ def table(st: dict, title: str) -> dict:
     return next(t for t in st["tables"] if t["title"] == title)
 
 
+@pytest.fixture(autouse=True)
+def from_its_page():
+    """Each status here is the one its page draws: asked as its page (asking.PAGE), as liminal-platform 0.42.2 names
+    it (0.2.5: a status that names no one is not its page's). Who else asks, and what they get: test_who_asks.py."""
+    with hv.as_its_page():
+        yield
+
+
 # -- what it is ----------------------------------------------------------------------------------------------------------
 def test_the_plugin_is_a_machine_plugin_with_its_changes_as_hooks():
     assert MACHINE.name == "hyperv" and MACHINE.title == "Hyper-V" and MACHINE.KIND == "machine" and MACHINE.SYSTEM == "platform"
-    assert MACHINE.ICON == "hyperv" and MACHINE.STEPS == () and MACHINE.api == "2.2" and hv.__version__ == "0.2.4"
+    assert MACHINE.ICON == "hyperv" and MACHINE.STEPS == () and MACHINE.api == "2.2" and hv.__version__ == "0.2.5"
     p, fake = plugin()
     hooks = p.interface()["hooks"]
     for hook in ("present", "status", "vms", "switches", "checkpoints", "start_vm", "stop_vm", "turn_off_vm", "save_vm",
