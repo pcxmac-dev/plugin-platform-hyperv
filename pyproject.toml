@@ -7,6 +7,9 @@ name = "plugin-platform-hyperv"
 version = "0.3.0"  # the plugin's own release (CHANGELOG.md); the platform shows it on the plugin's page
 description = "Hyper-V for Liminal: this PC's virtual machines, switches and checkpoints; a VM started, shut down, turned off, saved, checkpointed or restored from the platform's page, each change confirmed."
 readme = "README.md"
+# licence: 0BSD (LICENSE; what it means, and what the parts that are not Liminal's ask: LICENSE.md). No `license`
+# key yet: the build floor here, setuptools>=68, predates PEP 639's licence expressions (setuptools 77), so none
+# is declared (D21, 2026-12-03). setuptools puts LICENSE and LICENSE.md in the package's metadata by default.
 requires-python = ">=3.10"
 # the library it plugs into (the machine kind: liminal_libs.machines, plugin API 2.2: its API cards since 1.49.0; PowerShell through machines.windows)
 dependencies = ["liminal-libs>=1.66.0"]
